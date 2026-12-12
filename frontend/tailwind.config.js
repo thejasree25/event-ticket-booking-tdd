@@ -1,0 +1,1 @@
+/** @type {import('tailwindcss').Config} */ export default {content:['./index.html','./src/**/*.{js,ts,jsx,tsx}'],theme:{extend:{colors:{ink:'#101018',panel:'#191923',muted:'#9a9aab',lime:'#d6ff62',violet:'#9b8cff'},fontFamily:{sans:['Inter','ui-sans-serif','system-ui']},boxShadow:{glow:'0 0 60px rgba(214,255,98,.12)'}}},plugins:[]};

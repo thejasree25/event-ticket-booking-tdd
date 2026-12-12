@@ -1,0 +1,7 @@
+import { Router } from 'express';
+import { pool } from '../db.js';
+import { authenticate } from '../middleware/auth.js';
+import { AppError } from '../utils/errors.js';
+const router=Router();
+router.post('/:id/book',authenticate,async(req,res,next)=>{const tickets=Number(req.body.tickets);if(!Number.isInteger(tickets)||tickets<1)return next(new AppError(400,'Tickets must be a whole number of at least 1'));const conn=await pool.getConnection();try{await conn.beginTransaction();const [rows]=await conn.execute('SELECT * FROM events WHERE id=? FOR UPDATE',[req.params.id]);if(!rows.length)throw new AppError(404,'Event not found');const e=rows[0];if(new Date(e.starts_at)<=new Date())throw new AppError(400,'Past or started events cannot be booked');if(e.seats_available<tickets)throw new AppError(400,'Not enough seats available');const price=Number(e.ticket_price);const total=Number((price*tickets).toFixed(2));await conn.execute('UPDATE events SET seats_available=seats_available-? WHERE id=?',[tickets,e.id]);const [r]=await conn.execute("INSERT INTO bookings(user_id,event_id,tickets,unit_price,total_price,status) VALUES(?,?,?,?,?,'confirmed')",[req.user.id,e.id,tickets,price,total]);await conn.commit();res.status(201).json({message:'Tickets booked successfully',booking:{id:r.insertId,event_id:e.id,tickets,unit_price:price,total_price:total,status:'confirmed'}});}catch(e){await conn.rollback();next(e);}finally{conn.release();}});
+export default router;

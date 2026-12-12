@@ -1,0 +1,1 @@
+Add the complete, unedited exported ChatGPT/AI conversation history for this assessment here before submitting. Name files by tool and date. Do not use a summary in place of the full history. Redact credentials and personal information as permitted by the assessment instructions.
